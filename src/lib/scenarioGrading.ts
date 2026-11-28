@@ -285,11 +285,24 @@ export function lintRules(rules: FirewallRule[]): LintFinding[] {
       });
     });
 
+  // related is not established (see checkRules): a rule with only related
+  // never matches ordinary reply traffic, on RouterOS just like here.
+  sorted
+    .filter(r => r.connectionStates.includes('related') && !r.connectionStates.includes('established'))
+    .forEach(r => {
+      findings.push({
+        id: `related-without-established-${r.id}`,
+        severity: 'warning',
+        message: `Regel met connection state "related" maar zonder "established". Gewoon antwoordverkeer is established, related is enkel voor bv. ICMP-foutmeldingen. Bedoel je "established,related"?`,
+        ruleIds: [r.id]
+      });
+    });
+
   // The global "accept established,related" rule belongs at the top: faster
   // on the router, and no earlier drop can then stop reply traffic.
   const globalEstablished = sorted.findIndex(r =>
     r.sourceId === 'ANY' && r.destinationId === 'ANY' && r.action === 'allow' &&
-    (r.connectionStates.includes('established') || r.connectionStates.includes('related'))
+    r.connectionStates.includes('established')
   );
   if (globalEstablished > 0) {
     findings.push({

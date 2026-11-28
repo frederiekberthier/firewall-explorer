@@ -218,6 +218,16 @@ describe('lintRules and the "Alles (ANY)" option', () => {
     const rules = [{ ...globalEstablished, order: 0 }, rule({ id: 'r1', order: 1 })];
     expect(runIntent(intent, nodes, rules, 'block-all').pass).toBe(true);
   });
+
+  it('warns about a related rule without established, and does not treat it as the global established rule', () => {
+    const relatedOnly = rule({ id: 'rel', sourceId: 'ANY', destinationId: 'ANY', connectionStates: ['related'], order: 1 });
+    const findings = lintRules([rule({ id: 'r1', order: 0 }), relatedOnly]);
+    expect(findings.find(f => f.id === 'related-without-established-rel')?.severity).toBe('warning');
+    expect(findings.some(f => f.id === 'global-established-not-first')).toBe(false);
+
+    const both = lintRules([{ ...globalEstablished, order: 0 }]);
+    expect(both.some(f => f.id.startsWith('related-without-established'))).toBe(false);
+  });
 });
 
 describe('summarizeRequirements', () => {

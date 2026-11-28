@@ -18,9 +18,13 @@ import {
 import { getNodeName } from '@/lib/nodeNames';
 import { cn } from '@/lib/utils';
 import { findScenario } from '@/data/scenarios';
+import { Scenario } from '@/types/scenario';
 
 export function FirewallSimulator() {
   const [activeRuleId, setActiveRuleId] = useState<string | null>(null);
+  // The id from a ?s= link that matches no scenario (a typo, a removed
+  // scenario): shown in the scenario panel instead of silently ignored.
+  const [unknownScenarioId, setUnknownScenarioId] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const {
     phase,
@@ -56,8 +60,18 @@ export function FirewallSimulator() {
     const scenarioId = searchParams.get('s');
     if (!scenarioId) return;
     const scenario = findScenario(scenarioId);
-    if (scenario) loadScenario(scenario);
+    if (scenario) {
+      loadScenario(scenario);
+      setUnknownScenarioId(null);
+    } else {
+      setUnknownScenarioId(scenarioId);
+    }
   }, [searchParams, loadScenario]);
+
+  const handleLoadScenario = (scenario: Scenario) => {
+    loadScenario(scenario);
+    setUnknownScenarioId(null);
+  };
 
   const selectedNode = nodes.find(n => n.id === selectedNodeId);
   const canProceed = phase === 1
@@ -90,7 +104,7 @@ export function FirewallSimulator() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => { resetNetwork(); setActiveRuleId(null); }}
+            onClick={() => { resetNetwork(); setActiveRuleId(null); setUnknownScenarioId(null); }}
             className="text-bar-foreground hover:bg-primary hover:text-primary-foreground"
           >
             <RotateCcw className="w-4 h-4" />
@@ -114,8 +128,9 @@ export function FirewallSimulator() {
 
           <ScenarioPanel
             activeScenario={activeScenario}
-            onLoadScenario={loadScenario}
+            onLoadScenario={handleLoadScenario}
             onClearScenario={clearScenario}
+            unknownScenarioId={unknownScenarioId}
           />
 
           {/* Phase 1: Network building */}

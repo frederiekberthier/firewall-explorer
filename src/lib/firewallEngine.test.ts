@@ -71,6 +71,21 @@ describe('checkRules', () => {
     expect(last.action).toBe('allow');
   });
 
+  it('does not let a related-only rule match an established packet (as on RouterOS)', () => {
+    const results = checkRules({
+      nodes,
+      rules: [rule({ connectionStates: ['related'] })],
+      firewallPolicy: 'block-all',
+      sourceId: vlan1.id,
+      destinationId: vlan2.id,
+      isReply: true
+    });
+
+    expect(results[0].matched).toBe(false);
+    expect(results[0].reason).toContain('related is niet hetzelfde als established');
+    expect(results[results.length - 1].ruleId).toBe('default');
+  });
+
   it('recognizes traffic from a host as belonging to its parent VLAN', () => {
     const results = checkRules({
       nodes,

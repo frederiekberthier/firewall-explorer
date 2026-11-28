@@ -159,10 +159,22 @@ export function checkRules({
       continue;
     }
 
-    // Direction is fine — now check the connection state. established and
-    // related are commonly grouped for return traffic (RouterOS convention).
-    const stateOk = rule.connectionStates.includes(packetState) ||
-      (packetState === 'established' && rule.connectionStates.includes('related'));
+    // Direction is fine — now check the connection state. Literally, like
+    // RouterOS: related is a state of its own (ICMP errors, FTP data), so a
+    // rule with only "related" does not match an established packet — which
+    // is why the classic rule lists both.
+    const stateOk = rule.connectionStates.includes(packetState);
+
+    if (!stateOk && packetState === 'established' && rule.connectionStates.includes('related')) {
+      results.push({
+        ruleId: rule.id,
+        ruleNumber,
+        matched: false,
+        action: 'continue',
+        reason: `Regel ${ruleNumber} (${srcName} → ${dstName}): connection state komt niet overeen (regel: ${rule.connectionStates.join(',')}, pakket: established). Let op: related is niet hetzelfde als established — gewoon antwoordverkeer is established. Zet beide aan, zoals in "established,related". Ga verder...`
+      });
+      continue;
+    }
 
     if (!stateOk) {
       results.push({

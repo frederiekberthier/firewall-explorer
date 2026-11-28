@@ -498,8 +498,9 @@ export function SimulationPanel({
               Zodra het eerste pakket van een verbinding is toegelaten — door een regel of door de default
               policy — houdt de firewall de verbinding hier bij. Alle volgende pakketten ervan (het antwoord
               én de vervolgpakketten van de client) worden daaraan herkend en krijgen de state{' '}
-              <strong>established</strong> (of <strong>related</strong>). Komt er geen antwoord door, dan
-              blijft de verbinding onbeantwoord staan.
+              <strong>established</strong>. Komt er geen antwoord door, dan blijft de verbinding onbeantwoord
+              staan. (<strong>Related</strong> is een aparte state, voor pakketten die bij een verbinding horen
+              zonder er deel van te zijn, zoals een ICMP-foutmelding; de simulator stuurt zulke pakketten niet.)
             </p>
             <p className="text-xs text-muted-foreground mb-3">
               De tabel wordt leeggemaakt als je regels, policy of netwerk wijzigt. Let op: een echte router

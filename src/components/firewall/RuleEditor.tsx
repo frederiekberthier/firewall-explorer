@@ -20,7 +20,7 @@ const ANY_LABEL = 'Alles (ANY)';
 const CONNECTION_STATE_OPTIONS: { value: ConnState; label: string; hint: string }[] = [
   { value: 'new', label: 'New', hint: 'eerste pakket van een nieuwe verbinding' },
   { value: 'established', label: 'Established', hint: 'antwoord op een bestaande verbinding' },
-  { value: 'related', label: 'Related', hint: 'hoort bij een bestaande verbinding (bv. ICMP-fout, FTP-data)' },
+  { value: 'related', label: 'Related', hint: 'hoort bij een bestaande verbinding (bv. ICMP-fout, FTP-data), niet hetzelfde als established' },
   { value: 'invalid', label: 'Invalid', hint: 'kan niet aan een verbinding gekoppeld worden' },
   { value: 'untracked', label: 'Untracked', hint: 'connection tracking staat uit voor dit verkeer' },
 ];

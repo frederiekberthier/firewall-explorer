@@ -58,3 +58,15 @@ describe('ScenarioPanel pasted JSON', () => {
   });
 });
 
+
+describe('ScenarioPanel unknown scenario link', () => {
+  it('says so when a ?s= link points at a scenario that does not exist', () => {
+    render(<ScenarioPanel activeScenario={null} onLoadScenario={() => {}} onClearScenario={() => {}} unknownScenarioId="h5-tikfout" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('"h5-tikfout"');
+  });
+
+  it('shows no warning without an unknown id', () => {
+    render(<ScenarioPanel activeScenario={null} onLoadScenario={() => {}} onClearScenario={() => {}} />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

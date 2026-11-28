@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
-import { BookOpen, Circle, FolderOpen, X, ClipboardPaste, Wand2, ChevronDown } from 'lucide-react';
+import { AlertTriangle, BookOpen, Circle, FolderOpen, X, ClipboardPaste, Wand2, ChevronDown } from 'lucide-react';
 import { ScenarioWizard } from './scenario-wizard/ScenarioWizard';
 import { WizardSession, createWizardSession, isDraftStarted } from '@/lib/scenarioWizard';
 import { validateScenario } from '@/lib/scenarioValidation';
@@ -24,6 +24,8 @@ interface ScenarioPanelProps {
   activeScenario: Scenario | null;
   onLoadScenario: (scenario: Scenario) => void;
   onClearScenario: () => void;
+  /** Id from a ?s= link that matches no scenario, or null. */
+  unknownScenarioId?: string | null;
 }
 
 type PickerMode = 'list' | 'wizard';
@@ -170,7 +172,7 @@ function ScenarioPicker({ onLoadScenario, wizardSession, onWizardSessionChange }
   );
 }
 
-export function ScenarioPanel({ activeScenario, onLoadScenario, onClearScenario }: ScenarioPanelProps) {
+export function ScenarioPanel({ activeScenario, onLoadScenario, onClearScenario, unknownScenarioId = null }: ScenarioPanelProps) {
   // Lives here (always mounted) rather than in the dialog or the picker: the
   // picker is rendered in two places below and remounts when a scenario is
   // loaded or cleared, which would otherwise lose a half-built draft too.
@@ -186,17 +188,28 @@ export function ScenarioPanel({ activeScenario, onLoadScenario, onClearScenario 
   if (!activeScenario) {
     return (
       <Card>
-        <CardContent className="pt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <BookOpen className="w-5 h-5 flex-shrink-0 text-muted-foreground mt-0.5" />
-            <div>
-              <p className="text-sm font-medium">Geen scenario actief</p>
-              <p className="text-xs text-muted-foreground">
-                Bouw vrij verder, of laad een kant-en-klare opdracht met een voorgedefinieerd netwerk.
+        <CardContent className="pt-6 space-y-3">
+          {unknownScenarioId && (
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0 text-destructive mt-0.5" />
+              <p>
+                De link verwijst naar het scenario <span className="font-mono">"{unknownScenarioId}"</span>, maar
+                dat bestaat niet (meer). Controleer de link, of kies een scenario via <strong>Scenario laden</strong>.
               </p>
             </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <BookOpen className="w-5 h-5 flex-shrink-0 text-muted-foreground mt-0.5" />
+              <div>
+                <p className="text-sm font-medium">Geen scenario actief</p>
+                <p className="text-xs text-muted-foreground">
+                  Bouw vrij verder, of laad een kant-en-klare opdracht met een voorgedefinieerd netwerk.
+                </p>
+              </div>
+            </div>
+            {picker}
           </div>
-          {picker}
         </CardContent>
       </Card>
     );
